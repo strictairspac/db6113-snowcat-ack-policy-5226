@@ -8,6 +8,7 @@ import { time } from "../utils/format.js";
 
 function reportState(run) {
   return el("div", {class: "stack", id: "run-state"}, status(run.status),
+    run.script_digest ? el("p", {class: "digest-line"}, "实际使用的剧本校验值：", el("code", {}, run.script_digest)) : null,
     el("p", {}, run.status === "queued" ? "后台正在处理，页面会自动更新。" : run.failure || run.result?.summary),
     run.status === "done" ? el("a", {class: "button", href: `#evidence/${run.id}`}, "查看业务证据") : null);
 }

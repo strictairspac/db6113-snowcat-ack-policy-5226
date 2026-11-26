@@ -115,3 +115,10 @@ td a[aria-current=true] { font-weight: 750; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.archive-panel { display: grid; gap: .55rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.archive-form { display: grid; gap: .55rem; }
+.archive-form .feedback { min-height: 1.2em; }
+.archive-status { font-weight: 700; }
+.archive-status.archived { color: var(--accent); }
+.digest-line { overflow-wrap: anywhere; }
+.digest-line code { font-size: .86em; }

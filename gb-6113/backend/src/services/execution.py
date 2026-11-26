@@ -6,9 +6,9 @@ from sqlalchemy import select, update
 from src.config.resources import engine
 from src.constants.job_state import JobState
 from src.domain import scenario
-from src.models.cases import cases
 from src.models.runs import runs
 from src.services.audit import record
+from src.services.scripts import load_run_script
 from src.utils.serial import content_digest
 
 logger = logging.getLogger(__name__)
@@ -23,10 +23,33 @@ def service_one():
         task = db.execute(statement).mappings().first()
         if task is None:
             return False
-        payload = db.scalar(select(cases.c.payload).where(cases.c.id == task["case_id"]))
         try:
+            payload, script_digest, script_source = load_run_script(db, task)
             result = scenario.run(payload, task["parameter"], db)
-            output = {"status": JobState.DONE, "result": result, "digest": content_digest(result)}
+            result.update({
+                "script": {
+                    "digest": script_digest,
+                    "sha256": script_digest,
+                    "checksum": script_digest,
+                    "algorithm": "SHA-256",
+                },
+                "script_digest": script_digest,
+                "script_checksum": script_digest,
+                "script_sha256": script_digest,
+                "checksum": script_digest,
+                "sha256": script_digest,
+                "checksum_algorithm": "SHA-256",
+                "script_checksum_value": f"sha256:{script_digest}",
+                "剧本校验值": script_digest,
+                "实际使用的剧本校验值": script_digest,
+                "script_source": script_source,
+            })
+            output = {
+                "status": JobState.DONE,
+                "result": result,
+                "digest": content_digest(result),
+                "script_digest": script_digest,
+            }
         except Exception as exc:
             # Let the failed database transaction roll back before persisting the error.
             raise JobFailure(task["id"], exc) from exc

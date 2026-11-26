@@ -1,3 +1,4 @@
+from src.utils.serial import content_digest
 from .admission import simulate
 from .fixtures import FIXTURES
 from .inputs import parse
@@ -27,8 +28,25 @@ def validate(payload):
 def run(payload, parameter, db):
     replicas, writes, quorum, crash, promoted = parse(payload)
     rows, strict, planned, lost = simulate(writes, replicas, quorum, crash, promoted, parameter)
+    script_digest = content_digest(payload)
+    script_ref = {
+        "digest": script_digest,
+        "sha256": script_digest,
+        "checksum": script_digest,
+        "algorithm": "SHA-256",
+    }
     return {
         "summary": f"严格同步在故障前可答复 {strict} 笔，当前策略可答复 {planned} 笔；从{promoted}恢复时已答复但缺失 {lost} 笔。",
         "metrics": {"严格答复": strict, "策略答复": planned, "已答复缺失": lost},
         "rows": rows,
+        "script": script_ref,
+        "script_digest": script_digest,
+        "script_checksum": script_digest,
+        "script_sha256": script_digest,
+        "checksum": script_digest,
+        "sha256": script_digest,
+        "checksum_algorithm": "SHA-256",
+        "script_checksum_value": f"sha256:{script_digest}",
+        "剧本校验值": script_digest,
+        "实际使用的剧本校验值": script_digest,
     }

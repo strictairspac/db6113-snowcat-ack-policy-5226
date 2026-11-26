@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field, field_validator
 
+from src.schemas.archives import ArchiveEntry
 from src.utils.serial import canonical_json
 
 
@@ -23,7 +24,17 @@ class CaseInput(BaseModel):
         return payload
 
 
-class CaseEntry(CaseInput):
+class CaseEntry(BaseModel):
     id: int
     code: str
+    title: str
+    description: str
+    payload: dict | None = None
     created_by: str
+    script_digest: str | None = None
+    checksum: str | None = None
+    sha256: str | None = None
+    archived_at: int | None = None
+    archived: bool = False
+    archive_status: str | None = None
+    archive: ArchiveEntry | None = None

@@ -18,3 +18,7 @@ class RunEntry(BaseModel):
     result: dict | None
     failure: str | None
     digest: str | None
+    script_digest: str | None = None
+    script_checksum: str | None = None
+    script_sha256: str | None = None
+    script: dict | None = None
